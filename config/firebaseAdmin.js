@@ -1,36 +1,30 @@
-const fs = require('fs');
-const path = require('path');
-const admin = require('firebase-admin');
+const admin = require("firebase-admin");
+require("dotenv").config();
 
-function resolveServiceAccountPath() {
-  const envPath = process.env.FIREBASE_SERVICE_ACCOUNT_PATH || './serviceAccountKey.json';
-  return path.resolve(process.cwd(), envPath);
+let serviceAccount;
+
+try {
+  // 1. Пріоритет для Render: читаємо весь JSON зі змінної середовища
+  if (process.env.FIREBASE_SERVICE_ACCOUNT) {
+    serviceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT);
+  }
+  // 2. Запасний варіант для локального запуску (localhost): шукаємо файл
+  else {
+    serviceAccount = require("../serviceAccountKey.json");
+  }
+} catch (error) {
+  console.error("🚨 Помилка завантаження Firebase ключа:", error.message);
+  process.exit(1); // Зупиняємо сервер, якщо ключа немає
 }
 
-function initFirebaseAdmin() {
-  if (admin.apps.length > 0) {
-    return admin.app();
-  }
-
-  const serviceAccountPath = resolveServiceAccountPath();
-
-  if (!fs.existsSync(serviceAccountPath)) {
-    throw new Error(
-      `Firebase service account file not found: ${serviceAccountPath}. Set FIREBASE_SERVICE_ACCOUNT_PATH in .env`
-    );
-  }
-
-  const serviceAccount = require(serviceAccountPath);
-
-  return admin.initializeApp({
+// Ініціалізуємо Firebase лише один раз
+if (!admin.apps.length) {
+  admin.initializeApp({
     credential: admin.credential.cert(serviceAccount),
   });
 }
 
-initFirebaseAdmin();
-
-const auth = admin.auth();
 const db = admin.firestore();
+const auth = admin.auth();
 
-module.exports = { admin, auth, db };
-
+module.exports = { admin, db, auth };

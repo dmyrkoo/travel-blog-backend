@@ -10,12 +10,15 @@ const { errorHandler, notFoundHandler } = require('./middleware/errorHandler');
 
 const app = express();
 const PORT = Number(process.env.PORT || 5000);
-const CLIENT_ORIGIN = process.env.CLIENT_ORIGIN || 'http://localhost:3000';
+const ALLOWED_ORIGINS = [
+  'http://localhost:3000',
+  process.env.NETLIFY_APP_URL || 'https://YOUR-NETLIFY-URL.netlify.app',
+];
 
 app.use(helmet());
 app.use(
   cors({
-    origin: CLIENT_ORIGIN,
+    origin: ALLOWED_ORIGINS,
     credentials: true,
   })
 );
