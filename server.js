@@ -12,7 +12,7 @@ const app = express();
 const PORT = Number(process.env.PORT || 5000);
 const ALLOWED_ORIGINS = [
   'http://localhost:3000',
-  process.env.NETLIFY_APP_URL || 'https://YOUR-NETLIFY-URL.netlify.app',
+  process.env.NETLIFY_APP_URL || 'https://fanciful-griffin-a3e0e2.netlify.app',
 ];
 
 app.use(helmet());
